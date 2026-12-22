@@ -1,0 +1,161 @@
+/*
+ * 原则：能交给 SiYuan 原生类的，一律不自己写样式。
+ * 这里只保留三类：原生没有的布局容器（虚拟滚动）、拖拽指示、插件自定义控件间距。
+ */
+
+.abstract-tree {
+  height: 100%;
+}
+
+/* 顶栏整体走原生 block__icons / block__logo / block__icon / search__label；
+   这里只补两点：搜索框的绝对定位上下文 + 标题在窄面板下可收缩 */
+.abstract-tree .block__icons {
+  position: relative;
+}
+
+.abstract-tree .block__logo {
+  min-width: 0;
+}
+
+/* 滚动条完全继承原生（隐形滑块 + 不预留槽位），与文件树/书签面板一致，左右间距自然对称 */
+.abstract-tree__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* 虚拟滚动容器 */
+.abstract-tree__inner {
+  position: relative;
+}
+
+.abstract-tree__win {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0;
+  display: block;
+  list-style: none;
+}
+
+/* 叶子行没有箭头时 toggle 会塔缩，导致与同级父行错位 → 固定占位 */
+.abstract-tree__body .b3-list-item__toggle {
+  flex: none;
+  min-width: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 缩进用 margin-left（行上内联），左侧基础内边距固定 8px，不依赖主题优先级 */
+.abstract-tree__body ul.abstract-tree__win > li.b3-list-item {
+  padding-left: 8px !important;
+}
+
+/* 行样式交给原生（同书签+）：不写死高度 */
+.abstract-tree__body .b3-list-item {
+  flex: none;
+  white-space: nowrap;
+  list-style: none;
+}
+
+/* 展开态旋转箭头（同书签+） */
+.abstract-tree__body .b3-list-item__arrow {
+  transition: transform 0.1s;
+}
+
+.abstract-tree__body .b3-list-item__arrow--open {
+  transform: rotate(90deg);
+}
+
+/* 文本占满中段，让原生 .counter 徽标靠右对齐 */
+.abstract-tree__body .b3-list-item__text {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 移动端没有 hover：仅在选中行显示行内操作（与书签+一致） */
+@media (hover: none) {
+  .abstract-tree__body .b3-list-item--focus > .b3-list-item__action {
+    display: flex;
+  }
+}
+
+/* 多选底色（原生无对应样式） */
+.abstract-tree__multi {
+  background-color: var(--b3-list-hover);
+}
+
+/* 拖拽三区指示（对齐书签+：0px 2px 0px + 底角拉直） */
+.abstract-tree__drop {
+  background-color: var(--b3-list-hover);
+  outline: 1px dashed var(--b3-theme-primary);
+  outline-offset: -1px;
+}
+
+.abstract-tree__drop-before {
+  box-shadow: 0px -2px 0px var(--b3-theme-primary);
+  border-top-right-radius: 0 !important;
+  border-top-left-radius: 0 !important;
+}
+
+.abstract-tree__drop-after {
+  box-shadow: 0px 2px 0px var(--b3-theme-primary);
+  border-bottom-right-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}
+
+/* 设置面板：行结构用 b3-label，这里只补充间距 */
+.abstract-tree__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.abstract-tree__row .b3-label__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.abstract-tree__gap {
+  margin-top: 8px;
+}
+
+.abstract-tree__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.abstract-tree__hl {
+  background: var(--b3-theme-primary-lightest);
+  border-radius: 2px;
+}
+
+.abstract-tree__drop-deny {
+  box-shadow: inset 0 0 0 1px var(--b3-theme-error, #d23f31);
+}
+
+/* 分区分割线：1px 细线，半透明，不改变行高 */
+.abstract-tree__body .b3-list-item.abstract-tree__sep-top {
+  position: relative;
+}
+
+.abstract-tree__body .b3-list-item.abstract-tree__sep-top::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 0;
+  height: 1px;
+  background-color: var(--b3-border-color);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* 手动书签区已融合进主列表，不再需要独立容器样式 */
